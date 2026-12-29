@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>怪獸讀書任務</title>
+<meta name="claude:search" content="給國小中年級的中文閱讀遊戲。六本書、共 60 章原創怪獸故事，讓孩子自己選，要讀懂線索才能通過機關，再打敗「長題怪」：點掉數學應用題裡的廢話，找出問題並算出答案。全部附直排注音，可開關。粗黑框、大色塊的 Brutalism 風格，附家教用的閱讀紀錄。像橋梁書加文字冒險遊戲。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* Monster Mission：3px 黑框、硬陰影、零圓角、平塗色塊。閱讀內文放大到 20px */
+:root[data-theme="dark"]{--paper:#1f1f1f;--paper-deep:#2e2e2e;--ink:#fff6ed;--ink-muted:#cfc6ba;--shadow-sm:3px 3px 0 0 #fff6ed;--shadow-md:6px 6px 0 0 #fff6ed}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#1f1f1f;--paper-deep:#2e2e2e;--ink:#fff6ed;--ink-muted:#cfc6ba;--shadow-sm:3px 3px 0 0 #fff6ed;--shadow-md:6px 6px 0 0 #fff6ed}}
+:root{color-scheme:light dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 18px/1.6 var(--font-sans);overflow-x:clip}
+h1,h2,h3,p{margin:0}button,input{font:inherit;color:inherit}button{cursor:pointer;text-align:start}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.in{max-width:720px;margin:0 auto;padding-inline:16px}
+.btn{display:block;width:100%;min-height:60px;padding:12px 20px;font-weight:900;font-size:20px;line-height:1.3;text-align:center;background:var(--coral);color:var(--on-color);border:3px solid var(--line);box-shadow:var(--shadow-md);transition:transform .06s,box-shadow .06s}
+.btn:active{transform:translate(6px,6px);box-shadow:none}.btn.alt{background:var(--paper);color:var(--ink)}
+:root .c-sun{background:var(--sun);color:var(--on-color)}.c-coral{background:var(--coral);color:var(--on-color)}.c-grape{background:var(--grape);color:var(--on-color)}.c-book{background:var(--book);color:var(--on-color)}
+:where(.tag){background:var(--paper);color:var(--ink)}
+.tag{display:inline-block;font-weight:700;font-size:14px;line-height:1;padding:7px 8px;border:2px solid var(--line)}
+/* 直排注音：在字的右邊，字體跟著放大 */
+.zg{white-space:nowrap}
+.z{display:inline-block;position:relative;line-height:1.1}
+.z>i{position:absolute;display:none;left:2.63em;top:50%;transform:translateY(-50%);font-style:normal;font-weight:700;font-size:.38em;line-height:1;width:1em}
+.z u{display:block;position:relative;text-decoration:none;text-align:center}
+.z .n{width:.3em;height:.3em;margin:0 auto .12em;border-radius:50%;background:currentColor}
+.z svg{display:block;width:.5em;height:.55em;fill:none;stroke:currentColor;stroke-width:2.2}
+.z b{position:absolute;left:1.02em;top:-.15em;font-weight:900!important;font-size:1em!important;line-height:1!important;padding:0!important}
+.zy .z{padding-right:.6em}.zy .z>i{display:block}.zy .dz{display:none}
+.zy .btn{font-size:22px}.zy .tag{font-size:20px;padding:7px}
+.zy .poster h1{font-size:clamp(28px,7.9vw,48px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<main id="home">
+<style>
+.poster{background:var(--sun);color:var(--on-color);border-bottom:3px solid var(--line)}
+.poster .in{display:grid;padding-block:26px 30px;gap:20px}
+.now{padding-top:32px}.now #start{margin-bottom:28px}
+.poster h1{font-weight:900;font-size:clamp(32px,9vw,52px);line-height:1.1}
+.grow{display:grid;grid-template-columns:112px 1fr;border:3px solid var(--line);box-shadow:var(--shadow-md);margin-block:28px 36px}
+.grow div:first-child{border-right:3px solid var(--line);display:grid;place-items:center;padding:8px;min-height:128px}
+.grow img{height:104px;max-width:92px;object-fit:contain}
+.grow div:last-child{padding:12px 16px;align-self:center}
+.num{font:400 44px/1 var(--font-display)}
+.chs{display:grid;gap:24px;padding-bottom:36px}
+.ch{border:3px solid var(--line);box-shadow:var(--shadow-md);display:grid;background:var(--paper)}
+.ch>button{border:0;padding:0;background:none;width:100%}
+.ch .go{display:grid;grid-template-columns:72px 1fr auto;align-items:center;min-height:80px}
+.ch .no{font:400 40px/1 var(--font-display);align-self:stretch;display:grid;place-items:center;border-right:3px solid var(--line)}
+.ch b{font-weight:900;font-size:21px;line-height:1.3;padding:12px 14px}
+.ch .tag{margin-right:12px}
+.ch .bs .tag{margin:0}
+.ch button:active:not(:disabled){background:var(--sun);color:var(--on-color)}
+.ch.lock{box-shadow:none;border-style:dashed;background:var(--paper-deep)}.ch button:disabled{cursor:default}
+.ch.lock .no{background:none;color:var(--ink-muted)}.ch.lock b{color:var(--ink-muted)}
+.sh{font-weight:900;font-size:26px;line-height:1.5;margin-bottom:14px}
+.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 18px}
+.bk{color:var(--ink);display:grid;grid-template-rows:104px 1fr auto;padding:0;border:3px solid var(--line);box-shadow:var(--shadow-md);background:var(--paper)}
+.bk:active{transform:translate(6px,6px);box-shadow:none}
+.bk .pic{display:flex;justify-content:center;align-items:flex-end;padding:10px 8px 0;border-bottom:3px solid var(--line)}
+.bk img{height:100%;max-width:100%;object-fit:contain;object-position:bottom}
+.bk strong{font-weight:900;font-size:19px;line-height:1.4;padding:10px 10px 4px}
+.bk .st{padding:0 10px 10px;font-weight:700;font-size:16px}
+.bk[aria-pressed=true]{outline:6px solid var(--coral);outline-offset:-3px}
+.bs{display:grid;grid-template-columns:1fr auto;border-top:3px solid var(--line)}
+.bs button{border:0;background:none;padding:10px 14px;min-height:58px;font-weight:700;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}
+.bs .rs{gap:0;border-left:3px solid var(--line);background:var(--sun);color:var(--on-color);font-weight:900;justify-content:center}
+#redo{margin-bottom:40px}
+.foot{border-top:3px solid var(--line);padding-block:20px;background:var(--paper-deep)}
+.foot button{background:none;border:0;padding:0;min-height:44px;font-weight:700;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+</style>
+<section class="poster"><div class="in">
+<h1>今天讀哪一本？</h1>
+<div class="shelf" id="shelf"></div>
+</div></section>
+<div class="in now">
+<h2 class="sh" id="bookT"></h2>
+<button class="btn" id="start">開始讀</button>
+<div class="chs" id="chs"></div>
+<button class="btn alt" id="redo"></button>
+<div class="grow"><div class="c-grape"><img id="petImg" src="a/egg.webp" alt="你的怪獸"></div><div><p><span class="num" id="total">0</span> 個字</p><p id="petTxt"></p></div></div>
+</div>
+<div class="foot" data-nz><div class="in"><button id="toTeach">給家教老師看的</button><button data-zyt></button></div></div>
+</main>
+
+<main id="read" hidden>
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:3px solid var(--line)}
+.top .in{display:flex;align-items:center;gap:12px;height:60px}
+.top button{height:44px;padding:0 14px;font-weight:900;border:3px solid var(--line);background:var(--paper);box-shadow:var(--shadow-sm)}
+.top button:active{transform:translate(3px,3px);box-shadow:none}
+.meter{flex:1;height:18px;border:3px solid var(--line)}.meter i{display:block;height:100%;width:0;background:var(--coral);transition:width .25s}
+.cov{border-bottom:3px solid var(--line)}
+.cov .in{display:grid;grid-template-columns:1fr auto;align-items:end;gap:12px;min-height:170px}
+.cov h2{font-weight:900;font-size:clamp(28px,8vw,44px);line-height:1.2;align-self:center;padding-block:20px}
+.cov img{height:150px;max-width:36vw;object-fit:contain;object-position:bottom;display:block}
+#beats{display:grid;gap:26px;padding-block:30px 150px;font-size:20px;line-height:1.9}
+#beats>*{scroll-margin-top:84px;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(14px);opacity:0}}
+#beats .old{animation:none}
+.say{display:grid;grid-template-columns:72px 1fr;gap:16px;align-items:start}
+.say .av{border:3px solid var(--line);height:72px;display:grid;place-items:center}.say .av img{max-width:58px;max-height:62px}
+.say .bub{border:3px solid var(--line);box-shadow:var(--shadow-sm);padding:8px 14px 10px;background:var(--paper)}
+.say b{display:block;font-weight:900;font-size:16px;line-height:1.5}
+.boom{margin-inline:calc(50% - 50vw);background:var(--coral);color:var(--on-color);border-block:3px solid var(--line);padding:26px 16px;text-align:center;font-weight:900;font-size:clamp(34px,10vw,64px);line-height:1.2;overflow-wrap:anywhere}
+.note{border:3px solid var(--line);box-shadow:var(--shadow-md);background:var(--paper-deep)}
+.note h3{font-weight:900;font-size:18px;padding:8px 16px;border-bottom:3px solid var(--line);background:var(--sun);color:var(--on-color)}
+.note p{padding:0 16px}.note p:nth-of-type(1){padding-top:12px}.note p:last-child{padding-bottom:14px}
+.w{display:inline;border:0;padding:0;background:none;font-weight:900;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;text-decoration-color:var(--coral)}
+.def{display:inline-block;background:var(--sun);color:var(--on-color);border:2px solid var(--line);padding:2px 10px;margin-inline:6px;font-size:17px;line-height:1.6;font-weight:700}
+.gate{border:3px solid var(--line);box-shadow:var(--shadow-md)}
+.gate h3{font-weight:900;font-size:23px;line-height:1.4;padding:14px 16px;border-bottom:3px solid var(--line);background:var(--grape);color:var(--on-color)}
+.gate .os button{display:block;width:100%;min-height:60px;padding:12px 16px;border:0;background:var(--paper);font-weight:700;font-size:19px;line-height:1.45}
+.gate .os button+button{border-top:2px solid var(--line)}
+.gate .os button:active:not(:disabled){background:var(--sun);color:var(--on-color)}
+.gate .os button:disabled{cursor:default}.gate .os .x{text-decoration:line-through;color:var(--ink-muted);background:var(--paper-deep)}.gate .os .ok{background:var(--book);color:var(--on-color);font-weight:900}
+.gate small{display:block;font-size:16px;font-weight:500}
+.oops{border-top:3px solid var(--line);background:var(--coral);color:var(--on-color);padding:14px 16px 18px;line-height:1.7}
+.oops button{margin-top:12px;min-height:48px;padding:8px 16px;font-weight:900;font-size:18px;border:3px solid #333;background:#fff6ed;color:#262626}
+.lit{outline:6px solid var(--coral);outline-offset:10px}
+.dock{position:fixed;inset:auto 0 0;z-index:6;background:var(--paper);border-top:3px solid var(--line);padding-block:12px calc(16px + env(safe-area-inset-bottom,0px))}
+.fin{border:3px solid var(--line);box-shadow:var(--shadow-md)}
+.fin .hd{background:var(--book);color:var(--on-color);display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:end;padding:16px 16px 0;border-bottom:3px solid var(--line)}
+.fin .hd img{height:130px;max-width:110px;object-fit:contain;object-position:bottom;display:block}.fin .hd p{padding-bottom:14px;line-height:1.4;font-weight:700}
+.fin .num{font-size:60px}.fin .bd{padding:16px;display:grid;gap:18px}.fin .bd strong{font-weight:900;font-size:23px;line-height:1.4}
+</style>
+<div class="top"><div class="in"><button data-home>回首頁</button><div class="meter" role="progressbar" aria-label="讀到哪裡"><i id="bar"></i></div><button data-zyt>注音</button></div></div>
+<div class="cov" id="cov"><div class="in"><h2 id="covT"></h2><img id="covI" alt=""></div></div>
+<div class="in" id="beats" aria-live="polite"></div>
+<div class="dock" id="dock"><div class="in"><button class="btn" id="next">然後呢</button></div></div>
+</main>
+
+<main id="boss" hidden>
+<style>
+#boss .bin{padding-block:24px 48px;display:grid;gap:22px}
+#boss h2{font-weight:900;font-size:clamp(26px,7vw,36px);line-height:1.25}
+.beast{max-width:560px;width:100%;margin-inline:auto}
+.beast>svg{display:block;width:180px;height:92px;margin:0 auto -3px}
+.beast>.ft{width:150px;height:30px;margin:-3px auto 0}
+.seg{display:block;width:100%;border:3px solid var(--line);margin-top:-3px;padding:13px 16px;font-size:19px;line-height:1.6;font-weight:700;background:var(--grape);color:var(--on-color);transition:background .15s}
+.seg:nth-of-type(even){background:var(--sun)}
+.seg.keep,.seg.keep:nth-of-type(even){background:var(--book)}
+.seg.q,.seg.q:nth-of-type(even){background:var(--coral)}
+.seg.gone{animation:fly .34s ease-in forwards}@keyframes fly{to{transform:translate(110vw,-60px) rotate(18deg);opacity:0}}
+.seg.no{animation:sh .25s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.seg:disabled{cursor:default}
+#bI{position:sticky;top:68px;z-index:4}
+.msg{border:3px solid var(--line);padding:12px 16px;font-weight:700;background:var(--paper-deep)}
+.ans{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-weight:900;font-size:22px}
+.ans input{width:110px;height:64px;border:3px solid var(--line);background:var(--paper);font:400 34px/1 var(--font-display);text-align:center;border-radius:0}
+.cmp{display:grid;gap:10px;font-weight:700}.cmp>i{display:block;height:34px;border:3px solid var(--line);background:var(--grape)}.cmp>i.s{background:var(--book)}
+</style>
+<div class="top"><div class="in" style="justify-content:space-between"><button data-home>回首頁</button><button data-zyt>注音</button></div></div>
+<div class="in bin"><h2 id="bT"></h2><p class="msg" id="bI" aria-live="polite"></p><div class="beast"><svg viewBox="0 0 180 92" aria-hidden="true"><g stroke="var(--line)" stroke-width="4" stroke-linejoin="miter"><path d="M34 44 14 4 62 26Z" fill="#fac468"/><path d="M146 44 166 4 118 26Z" fill="#fac468"/><path d="M26 92V24H154V92Z" fill="#a887c9"/><circle cx="66" cy="52" r="20" fill="#fff6ed"/><circle cx="114" cy="52" r="20" fill="#fff6ed"/></g><g fill="#333"><circle id="e1" cx="70" cy="56" r="9"/><circle id="e2" cx="110" cy="56" r="9"/></g><path d="M46 28 82 38M134 28 98 38" stroke="#333" stroke-width="6"/></svg><div id="segs"></div><svg class="ft" viewBox="0 0 150 30" aria-hidden="true"><path d="M10 0H60V28H10ZM90 0H140V28H90Z" fill="#a887c9" stroke="var(--line)" stroke-width="4"/></svg></div>
+<div id="bA" style="display:grid;gap:18px" aria-live="polite"></div></div>
+</main>
+
+<main id="teach" hidden>
+<style>
+#teach .tin{padding-block:28px 60px;display:grid;gap:22px;font-size:17px}
+#teach h2{font-weight:900;font-size:32px;line-height:1.25}#teach h3{font-weight:900;font-size:22px;margin-top:14px}
+#teach ul{margin:0;padding-left:1.2em;display:grid;gap:8px}
+.rec{border:3px solid var(--line);box-shadow:var(--shadow-md)}
+.rec>div{padding:14px 16px}.rec>div+div{border-top:2px solid var(--line)}.rec b{font-weight:900}
+.rec p{color:var(--ink-muted);font-size:16px}
+</style>
+<div class="top"><div class="in"><button data-home>回首頁</button></div></div>
+<div class="in tin">
+<h2>給家教老師</h2>
+<ul>
+<li>每一本書都可以直接開始，讓他自己選一本。</li>
+<li>一次一章就好，讀完停在懸念，下次再繼續。</li>
+<li>他答錯時先不要講答案，讓他按「回去找線索」。他會發現答案本來就在字裡面。</li>
+<li>讀完打那一章的長題怪，再拿真的作業，用鉛筆把廢話句劃掉，做法一模一樣。</li>
+<li>每章最後有一題沒有標準答案的問題，請他用說的回答。</li>
+</ul>
+<h3>閱讀紀錄</h3>
+<div class="rec" id="rec"></div>
+<p>紀錄只存在這台裝置的瀏覽器裡，請固定用同一台。</p>
+<button class="btn alt" id="unlock"></button>
+<button class="btn alt" id="reset">清除全部紀錄</button>
+</div>
+</main>
+
+<style>
+.zy .ch .go{grid-template-columns:64px 1fr;grid-template-rows:auto auto}.zy .ch .no{grid-row:1/3}
+.zy .ch b{font-size:23px;line-height:1.7;padding:10px 12px 0}.zy .ch .go .tag{justify-self:start;margin:4px 12px 14px}
+.zy .bs{font-size:21px;line-height:1.7}.zy .sh{font-size:27px;line-height:1.7}.zy .bk strong{font-size:20px;line-height:1.7}.zy .bk .st{font-size:19px;line-height:1.7}.zy .bs button{padding:8px 12px}
+.zy .grow div:last-child{font-size:20px;line-height:1.85}
+.zy .top button{font-size:20px;padding:0 10px}
+.zy .cov h2{font-size:clamp(26px,7.2vw,42px);line-height:1.5}
+.zy #beats{font-size:25px;line-height:1.95;gap:30px}
+.zy .say{grid-template-columns:60px 1fr;gap:12px}.zy .say .av{height:64px}.zy .say .av img{max-width:48px;max-height:54px}.zy .say b{font-size:20px;line-height:1.8}.zy .say .bub{padding-inline:12px}
+.zy .boom{font-size:clamp(30px,9vw,60px);line-height:1.45}
+.zy .note h3{font-size:22px;line-height:1.6}.zy .def{font-size:22px;line-height:1.9}
+.zy .gate h3{font-size:25px;line-height:1.75}.zy .gate .os button{font-size:23px;line-height:1.8}.zy .gate small{font-size:20px}
+.zy .oops{line-height:1.9}.zy .oops button{font-size:22px}
+.zy .fin .bd strong{font-size:25px;line-height:1.75}.zy .fin .hd{font-size:22px}.zy .fin .hd p{line-height:1.7}.zy .fin .hd img{height:110px;max-width:88px}
+.zy #boss h2{font-size:clamp(25px,6.8vw,36px);line-height:1.6}.zy .seg{font-size:23px;line-height:1.85;padding:9px 14px}
+.zy .msg{font-size:21px;line-height:1.85}.zy .ans{font-size:26px}.zy .cmp{font-size:21px;line-height:1.8}
+.top [data-zyt]{flex:none}[data-zyt][aria-pressed=true]{background:var(--sun);color:var(--on-color)}
+.foot .in{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}.foot [data-zyt][aria-pressed=true]{background:none;color:var(--ink)}
+.w .z,.w .zg{text-decoration:none}.w{text-decoration:none;border-bottom:4px solid var(--coral)}
+</style>
+<script src="story.js"></script>
+<script src="story2.js"></script>
+<script src="story3.js"></script>
+<script src="story4.js"></script>
+<script src="story5.js"></script>
+<script src="zhuyin.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), KEY='mm-read-1';
+const fresh=()=>({ch:{},boss:{},pick:null,all:false,zy:true,book:0});let S=fresh();
+try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const plain=s=>s.replace(/\[\[(.+?)\|.+?\]\]/g,'$1');
+const cnt=s=>(plain(s).match(/[\u4e00-\u9fff0-9]/g)||[]).length;
+const txt=b=>b.byPick?b.byPick[S.pick||'spoon']:b.note?b.note.join(''):b.p||b.t||b.boom||b.ask||b.pick||'';
+const words=b=>cnt(txt(b));
+const rec=i=>S.ch[i]||(S.ch[i]={at:1,done:false,ms:0,look:0,miss:0,ans:{}});
+const near=(i,d)=>{const x=BOOKS.find(b=>b.ids.includes(i)).ids;return x[x.indexOf(i)+d]};
+const done=i=>!!(S.ch[i]&&S.ch[i].done), open=i=>S.all||near(i,-1)==null||done(near(i,-1)),bookOf=i=>BOOKS.findIndex(b=>b.ids.includes(i)),nth=i=>BOOKS[bookOf(i)].ids.indexOf(i)+1,name=b=>BOOKS[b].t.join('');
+const wipe=i=>{delete S.ch[i];delete S.boss[i]};
+const readIn=i=>S.ch[i]?CHAPTERS[i].beats.slice(0,S.ch[i].done?undefined:S.ch[i].at).reduce((n,b)=>n+words(b),0):0;
+/* 一般三年級應用題大約 50 個字 */
+const asProblems=n=>Math.max(1,Math.round(n/50));
+
+function show(v){for(const m of ['home','read','boss','teach'])$(m).hidden=m!==v;scrollTo({top:0,behavior:'instant'});if(v==='home')home();if(v==='teach')teach()}
+document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>show('home'));
+$('toTeach').onclick=()=>show('teach');
+
+/* 首頁 */
+const PET=n=>n<1?['egg','讀完一章，蛋就會孵出來。']:n<3?['baby',`再讀 ${3-n} 章，牠就會長大。`]:n<5?['happy',`再讀 ${5-n} 章，牠就會變成怪獸王。`]:n<CHAPTERS.length?['evolved',`牠是怪獸王了！還有 ${CHAPTERS.length-n} 章可以讀。`]:['evolved',`${CHAPTERS.length} 章全部讀完了！`];
+const readN=()=>CHAPTERS.filter((_,i)=>done(i)).length;
+function home(){
+  const total=CHAPTERS.reduce((a,_,i)=>a+readIn(i),0),pet=PET(readN()),B=S.book||0,ids=BOOKS[B].ids;
+  $('petImg').src=`a/${pet[0]}.webp`;$('petTxt').textContent=pet[1];$('total').textContent=total;
+  $('bookT').textContent=name(B);
+  const cur=ids.find(i=>!done(i));
+  $('start').textContent=cur==null?'再讀一次':S.ch[cur]&&S.ch[cur].at>1||nth(cur)>1?`繼續讀第 ${nth(cur)} 章`:'開始讀';
+  $('start').onclick=()=>read(cur==null?ids[0]:cur);
+  $('shelf').replaceChildren(...BOOKS.map((b,k)=>{
+    const q=el('button','bk'),pic=el('span','pic c-'+b.c),m=el('img'),L=b.ids.length,n=b.ids.filter(done).length;
+    m.src=`a/${b.img}.webp`;m.alt='';pic.append(m);
+    q.append(pic,el('strong','',name(k)),el('span','st',n===L?`${L} 章讀完了`:n?`${L} 章，讀了 ${n} 章`:`${L} 章`));
+    q.setAttribute('aria-pressed',String(k===B));
+    q.onclick=()=>{S.book=k;save();home();$('bookT').scrollIntoView({block:'start',behavior:'smooth'})};return q}));
+  $('chs').replaceChildren(...ids.map(i=>{
+    const c=CHAPTERS[i],o=open(i),d=el('article','ch'+(o?'':' lock')),g=el('button','go');
+    g.append(el('span','no '+(o?'c-'+c.c:''),nth(i)),el('b','',c.t),el('span','tag'+(done(i)?' c-book':''),!o?'還沒解鎖':done(i)?'讀完了':S.ch[i]&&S.ch[i].at>1?'讀到一半':'新的'));
+    g.disabled=!o;g.onclick=()=>read(i);d.append(g);
+    if(done(i)||S.all||S.boss[i]){const w=el('div','bs'),b=el('button');
+      b.append(el('span','','打'+BOSSES[i].n),el('span','tag'+(S.boss[i]?' c-book':' c-coral'),S.boss[i]?'打敗了':'挑戰'));b.onclick=()=>boss(i);w.append(b);
+      if(S.boss[i]){const x=el('button','rs','重置');x.setAttribute('aria-label','重置'+BOSSES[i].n);x.onclick=()=>{delete S.boss[i];save();home()};w.append(x)}
+      d.append(w)}
+    return d}));
+  const any=ids.some(i=>S.ch[i]||S.boss[i]),R=$('redo');
+  R.hidden=!any;R.textContent='這本書全部重來';delete R.dataset.y;
+  R.onclick=()=>{if(!R.dataset.y){R.dataset.y=1;R.textContent='再按一次，就會清除這本書';return}ids.forEach(wipe);save();home();$('bookT').scrollIntoView({block:'center'})};
+}
+
+/* 閱讀 */
+let I=0,last=0;
+const tick=()=>{const t=Date.now(),r=rec(I);if(last)r.ms+=Math.min(t-last,90000);last=t};
+function rich(p,s){
+  s.split(/(\[\[.+?\]\])/).forEach(x=>{
+    const m=x.match(/^\[\[(.+?)\|(.+?)\|(.+?)\]\]$/);
+    if(!m)return p.append(x);
+    const b=el('button','w',m[1]),d=el('span','def'),dz=el('span','dz',m[2]+'　');dz.dataset.nz=1;d.append(dz,m[3]);d.hidden=true;
+    b.setAttribute('aria-expanded','false');b.onclick=()=>{d.hidden=!d.hidden;b.setAttribute('aria-expanded',String(!d.hidden))};p.append(b,d)});
+  return p}
+const isStop=b=>!!(b.ask||b.pick);
+function read(i){
+  I=i;S.book=bookOf(i);const c=CHAPTERS[i],r=rec(i);
+  if(r.done){r.at=1;r.ans={};r.again=true}
+  $('cov').className='cov c-'+c.c;$('covT').textContent=`第 ${nth(i)} 章　${c.t}`;$('covI').src=`a/${c.img}.webp`;
+  show('read');$('beats').replaceChildren();
+  for(let k=0;k<r.at;k++){const e=beat(k);e.classList.add('old');$('beats').append(e)}
+  last=Date.now();dock();
+  if(r.at>1)requestAnimationFrame(()=>$('beats').lastChild.scrollIntoView({block:'center',behavior:'instant'}));
+}
+function dock(){
+  const c=CHAPTERS[I],r=rec(I),b=c.beats[r.at-1];
+  $('bar').style.width=r.at/c.beats.length*100+'%';
+  const wait=isStop(b)&&r.ans[r.at-1]==null;
+  $('dock').hidden=wait||!!$('fin');
+  $('next').textContent=r.at===c.beats.length?'看結果':'然後呢';
+}
+$('next').onclick=()=>{
+  const c=CHAPTERS[I],r=rec(I);
+  if($('next').dataset.back){delete $('next').dataset.back;document.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'));$('beats').lastChild.scrollIntoView({block:'center',behavior:'smooth'});return dock()}
+  tick();
+  if(r.at<c.beats.length){r.at++;save();const e=beat(r.at-1);$('beats').append(e);dock();bring(e)}
+  else finish();
+};
+function bring(e){requestAnimationFrame(()=>e.scrollIntoView({block:e.offsetHeight>innerHeight*.55?'start':'center',behavior:'smooth'}))}
+function beat(k){
+  const b=CHAPTERS[I].beats[k],r=rec(I);
+  if(b.boom)return el('p','boom',b.boom);
+  if(b.s){const w=WHO[b.s],d=el('div','say'),a=el('div','av c-'+w.c),m=el('img'),u=el('div','bub');m.src=`a/${w.img}.webp`;m.alt='';a.append(m);u.append(el('b','',w.n),rich(el('p'),b.t));d.append(a,u);return d}
+  if(b.note){const d=el('div','note');d.append(el('h3','',b.by),...b.note.map(t=>rich(el('p'),t)));return d}
+  if(b.pick){
+    const d=el('div','gate'),o=el('div','os');d.append(el('h3','',b.pick),o);
+    const bs=Object.entries(ITEMS).map(([id,x])=>{const q=el('button');q.append(x.n,el('small','',x.d));
+      const mark=()=>{bs.forEach(y=>y.disabled=true);q.className='ok'};
+      q.onclick=()=>{S.pick=id;r.ans[k]=id;mark();save();$('next').click()};q.mark=mark;q.pid=id;return q});
+    o.append(...bs);if(r.ans[k]!=null)bs.find(q=>q.pid===r.ans[k])?.mark();return d}
+  if(b.ask){
+    const d=el('div','gate'),o=el('div','os');d.append(el('h3','',b.ask),o);let oops;
+    const right=q=>{bs.forEach(y=>y.disabled=true);q.classList.add('ok');oops?.remove()};
+    const bs=b.opt.map((t,j)=>{const q=el('button','',t);q.onclick=()=>{
+      if(j===b.a){tick();r.ans[k]=j;right(q);save();return $('next').click()}
+      tick();r.miss++;save();q.disabled=true;q.classList.add('x');oops?.remove();
+      oops=el('div','oops');oops.append(el('p','',b.no[j]));
+      const f=el('button','','回去找線索');f.onclick=()=>{r.look++;save();const t=$('beats').children[k-b.clue];t.classList.add('lit');t.scrollIntoView({block:'center',behavior:'smooth'});$('next').dataset.back=1;$('next').textContent='我找到了';$('dock').hidden=false};
+      oops.append(f);d.append(oops);bring(oops)};return q});
+    o.append(...bs);if(r.ans[k]!=null)right(bs[b.a]);return d}
+  return rich(el('p'),txt(b));
+}
+function finish(){
+  const c=CHAPTERS[I],r=rec(I),n=c.beats.reduce((a,b)=>a+words(b),0),first=!r.done&&!r.again;
+  r.done=true;save();
+  const pet=PET(readN())[0];
+  const f=el('div','fin');f.id='fin';
+  const h=el('div','hd'),m=el('img'),p=el('p');m.src=`a/${first?pet:'mf_happy'}.webp`;m.alt='';
+  p.append('你剛剛讀了',el('br'),el('span','num',n),' 個字',el('br'),`大約等於 ${asProblems(n)} 題數學應用題`);h.append(m,p);
+  const d=el('div','bd');d.append(el('strong','',c.end));
+  const t=el('p');t.append(el('span','tag c-sun','說說看'),el('br'),c.talk);d.append(t);
+  const b1=el('button','btn','打'+BOSSES[I].n);b1.onclick=()=>boss(I);d.append(b1);
+  const b2=el('button','btn alt',near(I,1)!=null?`讀第 ${nth(I)+1} 章`:'換一本書');b2.onclick=()=>near(I,1)!=null?read(near(I,1)):show('home');d.append(b2);
+  f.append(h,d);$('beats').append(f);dock();bring(f);
+}
+
+/* 長題怪 */
+function boss(i){
+  const B=BOSSES[i],junk=B.s.filter(x=>!x[1]).length,all=B.s.reduce((n,x)=>n+cnt(x[0]),0),need=B.s.filter(x=>x[1]).reduce((n,x)=>n+cnt(x[0]),0);
+  let left=junk;show('boss');
+  const say=(t,...m)=>{$('bT').textContent=t;$('bA').replaceChildren(...m)};
+  const tell=t=>{$('bI').textContent=t},info=()=>tell(`身上還有 ${left} 句廢話。沒有那一句也算得出來，就是廢話。`);
+  say(`${B.n}！點掉廢話`);$('bI').hidden=false;info();
+  $('segs').replaceChildren(...B.s.map(([t,k],j)=>{
+    const q=el('button','seg',t);
+    q.onclick=()=>{
+      if(k){q.classList.remove('no');void q.offsetWidth;q.classList.add('no','keep');tell(j===B.s.length-1?'這句就是問題，不能丟！':'這句有用，少了它就算不出來。留著。');return}
+      if(q.classList.contains('gone'))return;
+      q.classList.add('gone');left--;
+      setTimeout(()=>{q.hidden=true;if(left)info();else ask()},340)};
+    return q}));
+  const segs=()=>[...$('segs').children];
+  function ask(){$('bI').hidden=true;
+    segs().forEach((q,j)=>{q.disabled=true;q.classList.remove('no');q.classList.add(j===B.s.length-1?'q':'keep')});
+    const g=el('div','gate'),o=el('div','os');g.append(el('h3','','紅色那句在問什麼？'),o);
+    o.append(...B.ask.o.map((t,j)=>{const q=el('button','',t);q.onclick=()=>{if(j===B.ask.a)return calc();q.disabled=true;q.classList.add('x')};return q}));
+    say('牠變短了！剩下的都是重點',g);bring(g)}
+  function calc(){
+    let miss=0;const f=el('form'),row=el('div','ans'),m=el('p','msg');f.style.cssText='display:grid;gap:18px';m.hidden=true;
+    const ins=B.f.map((u,j)=>{const n=el('input');n.id='ans'+j;n.inputMode='numeric';n.autocomplete='off';n.maxLength=5;n.setAttribute('aria-label',u);row.append(n,u);return n});
+    const b=el('button','btn','攻擊');f.append(row,m,b);
+    f.onsubmit=e=>{e.preventDefault();
+      const v=ins.map(n=>n.value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).trim());
+      if(v.some(x=>!/^\d+$/.test(x))){m.hidden=false;m.textContent='先把數字填進去。';return}
+      if(v.every((x,j)=>+x===B.a[j]))return win();
+      m.hidden=false;m.textContent=B.h[Math.min(miss++,1)]};
+    say('最後一擊！拿紙筆算算看',f);bring(f)}
+  function win(){
+    S.boss[i]=true;save();
+    const c=el('div','cmp');
+    c.append(el('span','',`原本看起來有 ${all} 個字`),el('i'),el('span','',`真正要用的只有 ${need} 個字`));
+    const s=el('i','s');s.style.width=need/all*100+'%';c.append(s);
+    const im=el('img');im.src='a/mf_stars.webp';im.alt='';im.style.cssText='height:170px;margin:0 auto;display:block';
+    const nx=near(i,1),go=nx!=null&&open(nx),b=el('button','btn',go?`讀第 ${nth(i)+1} 章`:'回首頁');b.onclick=()=>go?read(nx):show('home');
+    const ag=el('button','btn alt','再打一次');ag.onclick=()=>boss(i);
+    say(`${B.n}被你打敗了`,im,c,b,ag);scrollTo({top:0,behavior:'smooth'});
+    segs().forEach((q,j)=>{if(!q.hidden&&j<B.s.length-1)q.classList.add('keep')})}
+}
+
+/* 老師頁 */
+function teach(){
+  $('rec').replaceChildren(...BOOKS.flatMap(b=>b.ids).map(i=>{const c=CHAPTERS[i];if(!S.ch[i])return null;
+    const r=S.ch[i],d=el('div'),n=readIn(i);d.append(el('b','',`${name(bookOf(i))}　第 ${nth(i)} 章　${c.t}`));
+    let t='還沒讀';
+    if(r&&(r.at>1||r.done)){
+      const mi=r.ms/60000,sp=mi>0?Math.round(n/mi):0;
+      t=`${r.done?'讀完':'讀到一半'}，${n} 個字，花了${mi<1?'不到 1':' '+Math.round(mi)} 分鐘。答錯 ${r.miss} 次，回去找線索 ${r.look} 次。長題怪${S.boss[i]?'打敗了':'還沒打'}。`;
+      if(!r.again&&sp>500)t+='速度很快，可能是一直按下一段，可以請他說說看剛剛發生什麼事。'}
+    d.append(el('p','',t));return d}).filter(Boolean));if(!$('rec').children.length)$('rec').append(el('div','','還沒有紀錄。讀完一章，這裡就會出現。'));
+  $('unlock').textContent=S.all?'改回一章一章解鎖':'解鎖全部章節';
+  $('reset').textContent='清除全部紀錄';delete $('reset').dataset.y;
+}
+$('unlock').onclick=()=>{S.all=!S.all;save();teach()};
+$('reset').onclick=()=>{const b=$('reset');if(!b.dataset.y){b.dataset.y=1;b.textContent='再按一次就會清除';return}S={...fresh(),zy:S.zy};save();teach()};
+function zy(){document.documentElement.classList.toggle('zy',S.zy);document.querySelectorAll('[data-zyt]').forEach(b=>{b.setAttribute('aria-pressed',String(S.zy));if(b.closest('.foot'))b.textContent=S.zy?'把注音關掉':'把注音打開'})}
+document.querySelectorAll('[data-zyt]').forEach(b=>b.onclick=()=>{S.zy=!S.zy;save();zy()});
+ZY.start([$('home'),$('read'),$('boss')]);zy();
+home();
+}
+</script>
+</body>
+</html>
