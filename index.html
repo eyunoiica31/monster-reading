@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>怪獸讀書任務</title>
-<meta name="claude:search" content="給國小中年級的中文閱讀遊戲。六本書、共 60 章原創怪獸故事，讓孩子自己選，要讀懂線索才能通過機關，再打敗「長題怪」：點掉數學應用題裡的廢話，找出問題並算出答案。全部附直排注音，可開關。粗黑框、大色塊的 Brutalism 風格，附家教用的閱讀紀錄。像橋梁書加文字冒險遊戲。">
+<title>卡皮巴拉讀書任務</title>
+<meta name="claude:search" content="給國小中年級的中文閱讀遊戲。六本書、共 60 章原創卡皮巴拉故事，讓孩子自己選，要讀懂線索才能通過機關，再打敗「長題怪」：點掉數學應用題裡的廢話，找出問題並算出答案。全部附直排注音，可開關。粗黑框、大色塊的 Brutalism 風格，附家教用的閱讀紀錄。像橋梁書加文字冒險遊戲。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@500;700;900&display=swap">
 <link rel="stylesheet" href="tokens.css">
 <style>
@@ -86,7 +86,7 @@ h1,h2,h3,p{margin:0}button,input{font:inherit;color:inherit}button{cursor:pointe
 <button class="btn" id="start">開始讀</button>
 <div class="chs" id="chs"></div>
 <button class="btn alt" id="redo"></button>
-<div class="grow"><div class="c-grape"><img id="petImg" src="a/egg.webp" alt="你的怪獸"></div><div><p><span class="num" id="total">0</span> 個字</p><p id="petTxt"></p></div></div>
+<div class="grow"><div class="c-grape"><img id="petImg" src="a/pet0.webp" alt="你的卡皮巴拉"></div><div><p><span class="num" id="total">0</span> 個字</p><p id="petTxt"></p></div></div>
 </div>
 <div class="foot" data-nz><div class="in"><button id="toTeach">給家教老師看的</button><button data-zyt></button></div></div>
 </main>
@@ -240,7 +240,7 @@ document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>show('home'));
 $('toTeach').onclick=()=>show('teach');
 
 /* 首頁 */
-const PET=n=>n<1?['egg','讀完一章，蛋就會孵出來。']:n<3?['baby',`再讀 ${3-n} 章，牠就會長大。`]:n<5?['happy',`再讀 ${5-n} 章，牠就會變成怪獸王。`]:n<CHAPTERS.length?['evolved',`牠是怪獸王了！還有 ${CHAPTERS.length-n} 章可以讀。`]:['evolved',`${CHAPTERS.length} 章全部讀完了！`];
+const PET=n=>[`pet${Math.min(n,5)}`,n<1?'讀完一章，牠的頭上就會多一顆橘子。':n<5?`牠的頭上有 ${n} 顆橘子了！再讀 ${5-n} 章，牠就會變成橘子大師。`:n<CHAPTERS.length?`牠是橘子大師了！還有 ${CHAPTERS.length-n} 章可以讀。`:`${CHAPTERS.length} 章全部讀完了！`];
 const readN=()=>CHAPTERS.filter((_,i)=>done(i)).length;
 function home(){
   const total=CHAPTERS.reduce((a,_,i)=>a+readIn(i),0),pet=PET(readN()),B=S.book||0,ids=BOOKS[B].ids;
@@ -332,7 +332,7 @@ function finish(){
   r.done=true;save();
   const pet=PET(readN())[0];
   const f=el('div','fin');f.id='fin';
-  const h=el('div','hd'),m=el('img'),p=el('p');m.src=`a/${first?pet:'mf_happy'}.webp`;m.alt='';
+  const h=el('div','hd'),m=el('img'),p=el('p');m.src=`a/${first?pet:'gulu_happy'}.webp`;m.alt='';
   p.append('你剛剛讀了',el('br'),el('span','num',n),' 個字',el('br'),`大約等於 ${asProblems(n)} 題數學應用題`);h.append(m,p);
   const d=el('div','bd');d.append(el('strong','',c.end));
   const t=el('p');t.append(el('span','tag c-sun','說說看'),el('br'),c.talk);d.append(t);
@@ -377,7 +377,7 @@ function boss(i){
     const c=el('div','cmp');
     c.append(el('span','',`原本看起來有 ${all} 個字`),el('i'),el('span','',`真正要用的只有 ${need} 個字`));
     const s=el('i','s');s.style.width=need/all*100+'%';c.append(s);
-    const im=el('img');im.src='a/mf_stars.webp';im.alt='';im.style.cssText='height:170px;margin:0 auto;display:block';
+    const im=el('img');im.src='a/gulu_stars.webp';im.alt='';im.style.cssText='height:170px;margin:0 auto;display:block';
     const nx=near(i,1),go=nx!=null&&open(nx),b=el('button','btn',go?`讀第 ${nth(i)+1} 章`:'回首頁');b.onclick=()=>go?read(nx):show('home');
     const ag=el('button','btn alt','再打一次');ag.onclick=()=>boss(i);
     say(`${B.n}被你打敗了`,im,c,b,ag);scrollTo({top:0,behavior:'smooth'});
