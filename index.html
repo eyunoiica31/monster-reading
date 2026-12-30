@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>卡皮巴拉讀書任務</title>
-<meta name="claude:search" content="給國小中年級的中文閱讀遊戲。六本書、共 60 章原創卡皮巴拉故事，讓孩子自己選，要讀懂線索才能通過機關，再打敗「長題怪」：點掉數學應用題裡的廢話，找出問題並算出答案。全部附直排注音，可開關。粗黑框、大色塊的 Brutalism 風格，附家教用的閱讀紀錄。像橋梁書加文字冒險遊戲。">
+<meta name="claude:search" content="給國小中年級的中文閱讀遊戲。十本書、共 100 章原創卡皮巴拉故事，讓孩子自己選，要讀懂線索才能通過機關，再幫太長的「長卡皮」變短：點掉數學應用題裡的廢話，找出問題並算出答案。全部附直排注音，可開關。粗黑框、大色塊的 Brutalism 風格，附家教用的閱讀紀錄。像橋梁書加文字冒險遊戲。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@500;700;900&display=swap">
 <link rel="stylesheet" href="tokens.css">
 <style>
@@ -159,7 +159,7 @@ h1,h2,h3,p{margin:0}button,input{font:inherit;color:inherit}button{cursor:pointe
 .cmp{display:grid;gap:10px;font-weight:700}.cmp>i{display:block;height:34px;border:3px solid var(--line);background:var(--grape)}.cmp>i.s{background:var(--book)}
 </style>
 <div class="top"><div class="in" style="justify-content:space-between"><button data-home>回首頁</button><button data-zyt>注音</button></div></div>
-<div class="in bin"><h2 id="bT"></h2><p class="msg" id="bI" aria-live="polite"></p><div class="beast"><svg viewBox="0 0 180 92" aria-hidden="true"><g stroke="var(--line)" stroke-width="4" stroke-linejoin="miter"><path d="M34 44 14 4 62 26Z" fill="#fac468"/><path d="M146 44 166 4 118 26Z" fill="#fac468"/><path d="M26 92V24H154V92Z" fill="#a887c9"/><circle cx="66" cy="52" r="20" fill="#fff6ed"/><circle cx="114" cy="52" r="20" fill="#fff6ed"/></g><g fill="#333"><circle id="e1" cx="70" cy="56" r="9"/><circle id="e2" cx="110" cy="56" r="9"/></g><path d="M46 28 82 38M134 28 98 38" stroke="#333" stroke-width="6"/></svg><div id="segs"></div><svg class="ft" viewBox="0 0 150 30" aria-hidden="true"><path d="M10 0H60V28H10ZM90 0H140V28H90Z" fill="#a887c9" stroke="var(--line)" stroke-width="4"/></svg></div>
+<div class="in bin"><h2 id="bT"></h2><p class="msg" id="bI" aria-live="polite"></p><div class="beast"><svg viewBox="0 0 180 92" aria-hidden="true"><g stroke="var(--line)" stroke-width="4" stroke-linejoin="round"><path d="M34 34c-14-20 8-32 20-16M146 34c14-20-8-32-20-16" fill="#8d5f3c"/><path d="M22 92V56Q22 10 90 10T158 56V92Z" fill="#c9935f"/><path d="M54 92V74Q54 52 90 52T126 74V92Z" fill="#a8754a"/><path d="M42 46q10 8 20 0M118 46q10 8 20 0" fill="none"/><path d="M76 80q14 9 28 0" fill="none"/></g><g fill="#262626"><ellipse cx="78" cy="66" rx="5" ry="3.5"/><ellipse cx="102" cy="66" rx="5" ry="3.5"/></g><circle cx="38" cy="66" r="6" fill="#f49a86"/><circle cx="142" cy="66" r="6" fill="#f49a86"/></svg><div id="segs"></div><svg class="ft" viewBox="0 0 150 30" aria-hidden="true"><path d="M10 0H60V28H10ZM90 0H140V28H90Z" fill="#8d5f3c" stroke="var(--line)" stroke-width="4"/></svg></div>
 <div id="bA" style="display:grid;gap:18px" aria-live="polite"></div></div>
 </main>
 
@@ -179,7 +179,7 @@ h1,h2,h3,p{margin:0}button,input{font:inherit;color:inherit}button{cursor:pointe
 <li>每一本書都可以直接開始，讓他自己選一本。</li>
 <li>一次一章就好，讀完停在懸念，下次再繼續。</li>
 <li>他答錯時先不要講答案，讓他按「回去找線索」。他會發現答案本來就在字裡面。</li>
-<li>讀完打那一章的長題怪，再拿真的作業，用鉛筆把廢話句劃掉，做法一模一樣。</li>
+<li>讀完挑戰那一章的長卡皮，再拿真的作業，用鉛筆把廢話句劃掉，做法一模一樣。</li>
 <li>每章最後有一題沒有標準答案的問題，請他用說的回答。</li>
 </ul>
 <h3>閱讀紀錄</h3>
@@ -215,6 +215,8 @@ h1,h2,h3,p{margin:0}button,input{font:inherit;color:inherit}button{cursor:pointe
 <script src="story3.js"></script>
 <script src="story4.js"></script>
 <script src="story5.js"></script>
+<script src="story6.js"></script>
+<script src="story7.js"></script>
 <script src="zhuyin.js"></script>
 <script>
 {
@@ -260,7 +262,7 @@ function home(){
     g.append(el('span','no '+(o?'c-'+c.c:''),nth(i)),el('b','',c.t),el('span','tag'+(done(i)?' c-book':''),!o?'還沒解鎖':done(i)?'讀完了':S.ch[i]&&S.ch[i].at>1?'讀到一半':'新的'));
     g.disabled=!o;g.onclick=()=>read(i);d.append(g);
     if(done(i)||S.all||S.boss[i]){const w=el('div','bs'),b=el('button');
-      b.append(el('span','','打'+BOSSES[i].n),el('span','tag'+(S.boss[i]?' c-book':' c-coral'),S.boss[i]?'打敗了':'挑戰'));b.onclick=()=>boss(i);w.append(b);
+      b.append(el('span','','挑戰'+BOSSES[i].n),el('span','tag'+(S.boss[i]?' c-book':' c-coral'),S.boss[i]?'變短了':'挑戰'));b.onclick=()=>boss(i);w.append(b);
       if(S.boss[i]){const x=el('button','rs','重置');x.setAttribute('aria-label','重置'+BOSSES[i].n);x.onclick=()=>{delete S.boss[i];save();home()};w.append(x)}
       d.append(w)}
     return d}));
@@ -336,12 +338,12 @@ function finish(){
   p.append('你剛剛讀了',el('br'),el('span','num',n),' 個字',el('br'),`大約等於 ${asProblems(n)} 題數學應用題`);h.append(m,p);
   const d=el('div','bd');d.append(el('strong','',c.end));
   const t=el('p');t.append(el('span','tag c-sun','說說看'),el('br'),c.talk);d.append(t);
-  const b1=el('button','btn','打'+BOSSES[I].n);b1.onclick=()=>boss(I);d.append(b1);
+  const b1=el('button','btn','挑戰'+BOSSES[I].n);b1.onclick=()=>boss(I);d.append(b1);
   const b2=el('button','btn alt',near(I,1)!=null?`讀第 ${nth(I)+1} 章`:'換一本書');b2.onclick=()=>near(I,1)!=null?read(near(I,1)):show('home');d.append(b2);
   f.append(h,d);$('beats').append(f);dock();bring(f);
 }
 
-/* 長題怪 */
+/* 長卡皮 */
 function boss(i){
   const B=BOSSES[i],junk=B.s.filter(x=>!x[1]).length,all=B.s.reduce((n,x)=>n+cnt(x[0]),0),need=B.s.filter(x=>x[1]).reduce((n,x)=>n+cnt(x[0]),0);
   let left=junk;show('boss');
@@ -365,13 +367,13 @@ function boss(i){
   function calc(){
     let miss=0;const f=el('form'),row=el('div','ans'),m=el('p','msg');f.style.cssText='display:grid;gap:18px';m.hidden=true;
     const ins=B.f.map((u,j)=>{const n=el('input');n.id='ans'+j;n.inputMode='numeric';n.autocomplete='off';n.maxLength=5;n.setAttribute('aria-label',u);row.append(n,u);return n});
-    const b=el('button','btn','攻擊');f.append(row,m,b);
+    const b=el('button','btn','送出答案');f.append(row,m,b);
     f.onsubmit=e=>{e.preventDefault();
       const v=ins.map(n=>n.value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).trim());
       if(v.some(x=>!/^\d+$/.test(x))){m.hidden=false;m.textContent='先把數字填進去。';return}
       if(v.every((x,j)=>+x===B.a[j]))return win();
       m.hidden=false;m.textContent=B.h[Math.min(miss++,1)]};
-    say('最後一擊！拿紙筆算算看',f);bring(f)}
+    say('最後一步！拿紙筆算算看',f);bring(f)}
   function win(){
     S.boss[i]=true;save();
     const c=el('div','cmp');
@@ -379,8 +381,8 @@ function boss(i){
     const s=el('i','s');s.style.width=need/all*100+'%';c.append(s);
     const im=el('img');im.src='a/gulu_stars.webp';im.alt='';im.style.cssText='height:170px;margin:0 auto;display:block';
     const nx=near(i,1),go=nx!=null&&open(nx),b=el('button','btn',go?`讀第 ${nth(i)+1} 章`:'回首頁');b.onclick=()=>go?read(nx):show('home');
-    const ag=el('button','btn alt','再打一次');ag.onclick=()=>boss(i);
-    say(`${B.n}被你打敗了`,im,c,b,ag);scrollTo({top:0,behavior:'smooth'});
+    const ag=el('button','btn alt','再玩一次');ag.onclick=()=>boss(i);
+    say(`${B.n}變短了！`,im,c,b,ag);scrollTo({top:0,behavior:'smooth'});
     segs().forEach((q,j)=>{if(!q.hidden&&j<B.s.length-1)q.classList.add('keep')})}
 }
 
@@ -391,7 +393,7 @@ function teach(){
     let t='還沒讀';
     if(r&&(r.at>1||r.done)){
       const mi=r.ms/60000,sp=mi>0?Math.round(n/mi):0;
-      t=`${r.done?'讀完':'讀到一半'}，${n} 個字，花了${mi<1?'不到 1':' '+Math.round(mi)} 分鐘。答錯 ${r.miss} 次，回去找線索 ${r.look} 次。長題怪${S.boss[i]?'打敗了':'還沒打'}。`;
+      t=`${r.done?'讀完':'讀到一半'}，${n} 個字，花了${mi<1?'不到 1':' '+Math.round(mi)} 分鐘。答錯 ${r.miss} 次，回去找線索 ${r.look} 次。長卡皮${S.boss[i]?'變短了':'還沒挑戰'}。`;
       if(!r.again&&sp>500)t+='速度很快，可能是一直按下一段，可以請他說說看剛剛發生什麼事。'}
     d.append(el('p','',t));return d}).filter(Boolean));if(!$('rec').children.length)$('rec').append(el('div','','還沒有紀錄。讀完一章，這裡就會出現。'));
   $('unlock').textContent=S.all?'改回一章一章解鎖':'解鎖全部章節';
