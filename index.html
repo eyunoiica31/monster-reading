@@ -59,8 +59,6 @@ h1,h2,h3,p{margin:0}button,input{font:inherit;color:inherit}button{cursor:pointe
 .ch .tag{margin-right:12px}
 .ch .bs .tag{margin:0}
 .ch button:active:not(:disabled){background:var(--sun);color:var(--on-color)}
-.ch.lock{box-shadow:none;border-style:dashed;background:var(--paper-deep)}.ch button:disabled{cursor:default}
-.ch.lock .no{background:none;color:var(--ink-muted)}.ch.lock b{color:var(--ink-muted)}
 .sh{font-weight:900;font-size:26px;line-height:1.5;margin-bottom:14px}
 .shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 18px}
 .bk{color:var(--ink);display:grid;grid-template-rows:104px 1fr auto;padding:0;border:3px solid var(--line);box-shadow:var(--shadow-md);background:var(--paper)}
@@ -185,7 +183,6 @@ h1,h2,h3,p{margin:0}button,input{font:inherit;color:inherit}button{cursor:pointe
 <h3>閱讀紀錄</h3>
 <div class="rec" id="rec"></div>
 <p>紀錄只存在這台裝置的瀏覽器裡，請固定用同一台。</p>
-<button class="btn alt" id="unlock"></button>
 <button class="btn alt" id="reset">清除全部紀錄</button>
 </div>
 </main>
@@ -221,7 +218,7 @@ h1,h2,h3,p{margin:0}button,input{font:inherit;color:inherit}button{cursor:pointe
 <script>
 {
 const $=i=>document.getElementById(i), KEY='mm-read-1';
-const fresh=()=>({ch:{},boss:{},pick:null,all:false,zy:true,book:0});let S=fresh();
+const fresh=()=>({ch:{},boss:{},pick:null,zy:true,book:0});let S=fresh();
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -231,7 +228,7 @@ const txt=b=>b.byPick?b.byPick[S.pick||'spoon']:b.note?b.note.join(''):b.p||b.t|
 const words=b=>cnt(txt(b));
 const rec=i=>S.ch[i]||(S.ch[i]={at:1,done:false,ms:0,look:0,miss:0,ans:{}});
 const near=(i,d)=>{const x=BOOKS.find(b=>b.ids.includes(i)).ids;return x[x.indexOf(i)+d]};
-const done=i=>!!(S.ch[i]&&S.ch[i].done), open=i=>S.all||near(i,-1)==null||done(near(i,-1)),bookOf=i=>BOOKS.findIndex(b=>b.ids.includes(i)),nth=i=>BOOKS[bookOf(i)].ids.indexOf(i)+1,name=b=>BOOKS[b].t.join('');
+const done=i=>!!(S.ch[i]&&S.ch[i].done), bookOf=i=>BOOKS.findIndex(b=>b.ids.includes(i)),nth=i=>BOOKS[bookOf(i)].ids.indexOf(i)+1,name=b=>BOOKS[b].t.join('');
 const wipe=i=>{delete S.ch[i];delete S.boss[i]};
 const readIn=i=>S.ch[i]?CHAPTERS[i].beats.slice(0,S.ch[i].done?undefined:S.ch[i].at).reduce((n,b)=>n+words(b),0):0;
 /* 一般三年級應用題大約 50 個字 */
@@ -248,7 +245,7 @@ function home(){
   const total=CHAPTERS.reduce((a,_,i)=>a+readIn(i),0),pet=PET(readN()),B=S.book||0,ids=BOOKS[B].ids;
   $('petImg').src=`a/${pet[0]}.webp`;$('petTxt').textContent=pet[1];$('total').textContent=total;
   $('bookT').textContent=name(B);
-  const cur=ids.find(i=>!done(i));
+  const cur=ids.includes(S.last)&&!done(S.last)?S.last:ids.find(i=>!done(i));
   $('start').textContent=cur==null?'再讀一次':S.ch[cur]&&S.ch[cur].at>1||nth(cur)>1?`繼續讀第 ${nth(cur)} 章`:'開始讀';
   $('start').onclick=()=>read(cur==null?ids[0]:cur);
   $('shelf').replaceChildren(...BOOKS.map((b,k)=>{
@@ -258,10 +255,10 @@ function home(){
     q.setAttribute('aria-pressed',String(k===B));
     q.onclick=()=>{S.book=k;save();home();$('bookT').scrollIntoView({block:'start',behavior:'smooth'})};return q}));
   $('chs').replaceChildren(...ids.map(i=>{
-    const c=CHAPTERS[i],o=open(i),d=el('article','ch'+(o?'':' lock')),g=el('button','go');
-    g.append(el('span','no '+(o?'c-'+c.c:''),nth(i)),el('b','',c.t),el('span','tag'+(done(i)?' c-book':''),!o?'還沒解鎖':done(i)?'讀完了':S.ch[i]&&S.ch[i].at>1?'讀到一半':'新的'));
-    g.disabled=!o;g.onclick=()=>read(i);d.append(g);
-    if(done(i)||S.all||S.boss[i]){const w=el('div','bs'),b=el('button');
+    const c=CHAPTERS[i],d=el('article','ch'),g=el('button','go');
+    g.append(el('span','no c-'+c.c,nth(i)),el('b','',c.t),el('span','tag'+(done(i)?' c-book':''),done(i)?'讀完了':S.ch[i]&&S.ch[i].at>1?'讀到一半':'新的'));
+    g.onclick=()=>read(i);d.append(g);
+    {const w=el('div','bs'),b=el('button');
       b.append(el('span','','挑戰'+BOSSES[i].n),el('span','tag'+(S.boss[i]?' c-book':' c-coral'),S.boss[i]?'變短了':'挑戰'));b.onclick=()=>boss(i);w.append(b);
       if(S.boss[i]){const x=el('button','rs','重置');x.setAttribute('aria-label','重置'+BOSSES[i].n);x.onclick=()=>{delete S.boss[i];save();home()};w.append(x)}
       d.append(w)}
@@ -283,7 +280,7 @@ function rich(p,s){
   return p}
 const isStop=b=>!!(b.ask||b.pick);
 function read(i){
-  I=i;S.book=bookOf(i);const c=CHAPTERS[i],r=rec(i);
+  I=i;S.book=bookOf(i);S.last=i;const c=CHAPTERS[i],r=rec(i);
   if(r.done){r.at=1;r.ans={};r.again=true}
   $('cov').className='cov c-'+c.c;$('covT').textContent=`第 ${nth(i)} 章　${c.t}`;$('covI').src=`a/${c.img}.webp`;
   show('read');$('beats').replaceChildren();
@@ -380,7 +377,7 @@ function boss(i){
     c.append(el('span','',`原本看起來有 ${all} 個字`),el('i'),el('span','',`真正要用的只有 ${need} 個字`));
     const s=el('i','s');s.style.width=need/all*100+'%';c.append(s);
     const im=el('img');im.src='a/gulu_stars.webp';im.alt='';im.style.cssText='height:170px;margin:0 auto;display:block';
-    const nx=near(i,1),go=nx!=null&&open(nx),b=el('button','btn',go?`讀第 ${nth(i)+1} 章`:'回首頁');b.onclick=()=>go?read(nx):show('home');
+    const nx=near(i,1),go=nx!=null,b=el('button','btn',go?`讀第 ${nth(i)+1} 章`:'回首頁');b.onclick=()=>go?read(nx):show('home');
     const ag=el('button','btn alt','再玩一次');ag.onclick=()=>boss(i);
     say(`${B.n}變短了！`,im,c,b,ag);scrollTo({top:0,behavior:'smooth'});
     segs().forEach((q,j)=>{if(!q.hidden&&j<B.s.length-1)q.classList.add('keep')})}
@@ -396,10 +393,8 @@ function teach(){
       t=`${r.done?'讀完':'讀到一半'}，${n} 個字，花了${mi<1?'不到 1':' '+Math.round(mi)} 分鐘。答錯 ${r.miss} 次，回去找線索 ${r.look} 次。長卡皮${S.boss[i]?'變短了':'還沒挑戰'}。`;
       if(!r.again&&sp>500)t+='速度很快，可能是一直按下一段，可以請他說說看剛剛發生什麼事。'}
     d.append(el('p','',t));return d}).filter(Boolean));if(!$('rec').children.length)$('rec').append(el('div','','還沒有紀錄。讀完一章，這裡就會出現。'));
-  $('unlock').textContent=S.all?'改回一章一章解鎖':'解鎖全部章節';
   $('reset').textContent='清除全部紀錄';delete $('reset').dataset.y;
 }
-$('unlock').onclick=()=>{S.all=!S.all;save();teach()};
 $('reset').onclick=()=>{const b=$('reset');if(!b.dataset.y){b.dataset.y=1;b.textContent='再按一次就會清除';return}S={...fresh(),zy:S.zy};save();teach()};
 function zy(){document.documentElement.classList.toggle('zy',S.zy);document.querySelectorAll('[data-zyt]').forEach(b=>{b.setAttribute('aria-pressed',String(S.zy));if(b.closest('.foot'))b.textContent=S.zy?'把注音關掉':'把注音打開'})}
 document.querySelectorAll('[data-zyt]').forEach(b=>b.onclick=()=>{S.zy=!S.zy;save();zy()});
